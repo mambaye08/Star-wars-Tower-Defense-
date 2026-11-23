@@ -1,7 +1,7 @@
 # Star Wars Tower Defense — Prototype
 
 Projet de C — 2e année, ESGI Paris
-Équipe : Mambaye SOW et DUARTE PEREIRA Stéphane Francis
+Équipe : Mambaye SOW et Stephane Francis Duarte Pereira
 
 ## Le projet
 
