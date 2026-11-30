@@ -1,12 +1,12 @@
 
-#include "raylib.h" 
+#include "raylib.h"
 #include "config.h"
- #include "map.h" 
- #include "unit.h" 
- #include "card.h"
+#include "map.h"
+#include "unit.h"
+#include "card.h"
+#include "survival.h"
 
-
-void drawMap(Unit enemy, float range)
+void drawMap(Unit enemies[], float range)
 {
 
     for (int row = 0; row < ROWS; row++)
@@ -28,13 +28,19 @@ void drawMap(Unit enemy, float range)
                 float towerX = x + TILE_SIZE / 2;
                 float towerY = y + TILE_SIZE / 2;
 
-                float dx = enemy.x - towerX;
-                float dy = enemy.y - towerY;
-
-                if (dx * dx + dy * dy < range * range)
+                for (int i = 0; i < MAX_ENEMIES; i++)
                 {
-                    DrawLine(towerX, towerY, enemy.x, enemy.y, GREEN);
-                    DrawCircleLines(towerX, towerY, range, DARKGREEN);
+                    if (enemies[i].active == 1)
+                    {
+                        float dx = enemies[i].x - towerX;
+                        float dy = enemies[i].y - towerY;
+
+                        if (dx * dx + dy * dy < range * range)
+                        {
+                            DrawLine(towerX, towerY, enemies[i].x, enemies[i].y, GREEN);
+                            DrawCircleLines(towerX, towerY, range, DARKGREEN);
+                        }
+                    }
                 }
             }
 
@@ -50,18 +56,13 @@ void drawMap(Unit enemy, float range)
     }
 }
 
-
-
 void drawHud(int baseHp, float energy, int selectedCard)
 {
     DrawText(TextFormat("PV base : %d", baseHp), 10, 10, 20, WHITE);
     DrawRectangle(10, 40, 200, 20, DARKGRAY);
     DrawRectangle(10, 40, 200 * energy / MAX_ENERGY, 20, PURPLE);
     DrawText(TextFormat("Energy : %d", (int)energy), 220, 40, 20, WHITE);
-    if (baseHp <= 0)
-    {
-        DrawText("GAME OVER", 250, 260, 50, RED);
-    }
+
     for (int i = 0; i < CARD_COUNT; i++)
     {
         int cardX = 10 + i * (CARD_W + 10);
@@ -79,8 +80,6 @@ void drawHud(int baseHp, float energy, int selectedCard)
     }
 }
 
-
-
 int main()
 {
     InitWindow(COLS * TILE_SIZE, ROWS * TILE_SIZE + HUD_HEIGHT, "Star Wars Tower Defense");
@@ -91,8 +90,17 @@ int main()
     float damage = 30;
     float energy = 5;
     int selectedCard = -1;
-    Unit enemy;
-    resetEnemy(&enemy);
+    Unit enemies[MAX_ENEMIES];
+    for (int i = 0; i < MAX_ENEMIES; i++)
+    {
+        enemies[i].active = 0;
+    }
+    Survival survival;
+    survival.wave = 1;
+    survival.toSpawn = 3;
+    survival.spawnTimer = 0;
+    survival.pauseTimer = 0;
+    survival.kills = 0;
 
     while (!WindowShouldClose())
     {
@@ -103,36 +111,67 @@ int main()
             {
                 energy = MAX_ENERGY;
             }
-            moveEnemy(&enemy, speed);
-            towersAttack(&enemy, range, damage);
 
-            if (enemy.hp <= 0)
+            updateSurvival(enemies, &survival);
+            for (int i = 0; i < MAX_ENEMIES; i++)
             {
-                resetEnemy(&enemy);
-            }
+                if (enemies[i].active == 1)
+                {
+                    moveEnemy(&enemies[i], speed);
+                    towersAttack(&enemies[i], range, damage);
 
-            if (enemy.target == WAYPOINT_COUNT)
-            {
-                baseHp = baseHp - 1;
-                resetEnemy(&enemy);
+                    if (enemies[i].hp <= 0)
+                    {
+                        enemies[i].active = 0;
+                        survival.kills = survival.kills + 1;
+                    }
+                    if (enemies[i].target == WAYPOINT_COUNT)
+                    {
+                        baseHp = baseHp - 1;
+                        enemies[i].active = 0;
+                    }
+                }
             }
         }
+
         if (baseHp <= 0 && IsKeyPressed(KEY_R))
         {
-
             baseHp = 10;
-            resetEnemy(&enemy);
+            for (int i = 0; i < MAX_ENEMIES; i++)
+            {
+                enemies[i].active = 0;
+            }
+
+            survival.wave = 1;
+            survival.toSpawn = 3;
+            survival.spawnTimer = 0;
+            survival.pauseTimer = 0;
+            survival.kills = 0;
         }
 
-        
         handleClick(&energy, &selectedCard);
         BeginDrawing();
         ClearBackground(BLACK);
-        drawMap(enemy, range);
+        drawMap(enemies, range);
+        for (int i = 0; i < MAX_ENEMIES; i++)
+        {
+            if (enemies[i].active == 1)
+            {
+                DrawCircle(enemies[i].x, enemies[i].y, 20, RED);
+                DrawText(TextFormat("%d", (int)enemies[i].hp), enemies[i].x - 10, enemies[i].y - 40, 20, WHITE);
+            }
+        }
 
-        DrawCircle(enemy.x, enemy.y, 20, RED);
-        DrawText(TextFormat("%d", (int)enemy.hp), enemy.x - 10, enemy.y - 40, 20, WHITE);
         drawHud(baseHp, energy, selectedCard);
+        DrawText(TextFormat("Vague %d", survival.wave), COLS * TILE_SIZE - 120, 10, 20, YELLOW);
+        if (survival.pauseTimer > 0) {
+            int remaining = (int)(WAVE_PAUSE - survival.pauseTimer) + 1;
+            DrawText(TextFormat("Prochaine vague dans %d", remaining), 250, 250, 30, YELLOW);
+        }
+        if (baseHp <= 0)
+        {
+            drawGameOver(survival);
+        }
         EndDrawing();
     }
     CloseWindow();

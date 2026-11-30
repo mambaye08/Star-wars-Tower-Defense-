@@ -11,3 +11,8 @@
 #define CARD_W 80
 #define CARD_H 80
 #endif
+#define MAX_ENEMIES 20
+#define SPAWN_DELAY  2.0F
+#define WAVE_PAUSE 5.0f
+
+

@@ -7,6 +7,7 @@ typedef struct
     float y;
     float hp;
     int target;
+    int active;
 } Unit;
 
 void resetEnemy(Unit *u);

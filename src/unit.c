@@ -8,6 +8,7 @@ void resetEnemy(Unit *u)
     u->x = waypointCol[0] * TILE_SIZE + TILE_SIZE / 2;
     u->y = waypointRow[0] * TILE_SIZE + TILE_SIZE / 2;
     u->target = 1;
+    u -> active = 1;
 }
 
 void moveEnemy(Unit *u, float speed)
