@@ -1,11 +1,11 @@
-#include "map.h"
 #include "raylib.h"
+#include "map.h"
 #include "card.h"
 
-const char *cardNames[CARD_COUNT] = {"Soldat", "Jedi", "Vaisseau", "Tour", "Droide"};
-int cardCost[CARD_COUNT] = {2, 5, 6, 3, 4};
+const char *cardNames[CARD_COUNT] = {"Caserne", "Temple", "Hangar", "Tour", "Atelier"};
+int cardCost[CARD_COUNT] = {3, 6, 5, 3, 4};
 
-void handleClick(float *energy, int *selectedCard)
+void handleClick(float *energy, int *selectedCard, Building buildings[])
 {
     if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
     {
@@ -26,15 +26,26 @@ void handleClick(float *energy, int *selectedCard)
         {
             int col = GetMouseX() / TILE_SIZE;
             int row = GetMouseY() / TILE_SIZE;
+            int card = *selectedCard;
 
-            if (*selectedCard == 3)
+           
+            if (card >= 0 && col >= COLS / 2 && map[row][col] == 0 && *energy >= cardCost[card])
             {
-                if (map[row][col] == 0 && *energy >= cardCost[3])
+                if (card == 3)
                 {
                     map[row][col] = 2;
-                    *energy = *energy - cardCost[3];
-                    *selectedCard = -1;
                 }
+                else
+                {
+                    if (placeBuilding(buildings, col, row, card) == 0)
+                    {
+                        return;
+                    }
+                    map[row][col] = 3;
+                }
+
+                *energy = *energy - cardCost[card];
+                *selectedCard = -1;
             }
         }
     }
