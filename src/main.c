@@ -8,25 +8,6 @@
 #include "versus.h"
 #include "stats.h"
 
-void drawMap(void)
-{
-    for (int row = 0; row < ROWS; row++)
-    {
-        for (int col = 0; col < COLS; col++)
-        {
-            int x = col * TILE_SIZE;
-            int y = row * TILE_SIZE;
-
-            if (map[row][col] == 1)
-            {
-                DrawRectangle(x, y, TILE_SIZE, TILE_SIZE, BROWN);
-            }
-
-            DrawRectangleLines(x, y, TILE_SIZE, TILE_SIZE, DARKGRAY);
-        }
-    }
-}
-
 void drawHud(int baseHp, float energy, int selectedCard)
 {
     DrawText(TextFormat("PV base : %d", baseHp), 10, 10, 20, WHITE);
@@ -51,20 +32,36 @@ void drawHud(int baseHp, float energy, int selectedCard)
     }
 }
 
+void drawCentered(const char *text, int y, int size, Color color)
+{
+    DrawText(text, (COLS * TILE_SIZE - MeasureText(text, size)) / 2, y, size, color);
+}
+
 void drawMenu(void)
 {
-    DrawText("STAR WARS TOWER DEFENSE", 110, 150, 40, YELLOW);
-    DrawText("1 : Mode survie", 270, 280, 30, WHITE);
-    DrawText("2 : Mode affrontement", 230, 330, 30, WHITE);
+    drawCentered("STAR WARS TOWER DEFENSE", 120, 40, YELLOW);
+    drawCentered("1 : Mode survie", 230, 30, WHITE);
+    drawCentered("2 : Mode affrontement", 280, 30, WHITE);
+}
+
+void drawMapMenu(void)
+{
+    drawCentered("CHOISIS LA MAP", 100, 40, YELLOW);
+    for (int i = 0; i < MAP_COUNT; i++)
+    {
+        drawCentered(TextFormat("%d : %s", i + 1, maps[i].name), 200 + i * 50, 30, WHITE);
+    }
 }
 
 int main()
 {
     InitWindow(COLS * TILE_SIZE, ROWS * TILE_SIZE + HUD_HEIGHT, "Star Wars Tower Defense");
     SetTargetFPS(60);
+    loadMapTextures();
     loadStats("data/cartes.txt");
 
     int mode = 0;
+    int mapChosen = 0;
     float speed = 100;
     int baseHp = 10;
     float energy = 5;
@@ -143,6 +140,25 @@ int main()
             continue;
         }
 
+        // Choix de la map
+        if (mapChosen == 0)
+        {
+            for (int i = 0; i < MAP_COUNT; i++)
+            {
+                if (IsKeyPressed(KEY_ONE + i))
+                {
+                    loadMap(i);
+                    mapChosen = 1;
+                }
+            }
+
+            BeginDrawing();
+            ClearBackground(BLACK);
+            drawMapMenu();
+            EndDrawing();
+            continue;
+        }
+
         int playerLost = baseHp <= 0;
         int playerWon = mode == 2 && versus.enemyBaseHp <= 0;
 
@@ -182,7 +198,7 @@ int main()
                         enemies[i].active = 0;
                         survival.kills = survival.kills + 1;
                     }
-                    else if (enemies[i].target == WAYPOINT_COUNT)
+                    else if (enemies[i].target == lanes[enemies[i].lane].count)
                     {
                         baseHp = baseHp - 1;
                         enemies[i].active = 0;
@@ -217,6 +233,7 @@ int main()
         else if (IsKeyPressed(KEY_R))
         {
             mode = 0;
+            mapChosen = 0;
             needReset = 1;
         }
 
@@ -238,8 +255,8 @@ int main()
         {
             if (enemies[i].active == 1)
             {
-                DrawCircle(enemies[i].x, enemies[i].y, 20, RED);
-                DrawText(TextFormat("%d", (int)enemies[i].hp), enemies[i].x - 10, enemies[i].y - 40, 20, WHITE);
+                DrawCircle(enemies[i].x, enemies[i].y, 13, RED);
+                DrawText(TextFormat("%d", (int)enemies[i].hp), enemies[i].x - 10, enemies[i].y - 30, 16, WHITE);
             }
         }
 
@@ -247,8 +264,8 @@ int main()
         {
             if (allies[i].active == 1)
             {
-                DrawCircle(allies[i].x, allies[i].y, 16, unitColor[allies[i].type]);
-                DrawText(TextFormat("%d", (int)allies[i].hp), allies[i].x - 10, allies[i].y - 36, 20, unitColor[allies[i].type]);
+                DrawCircle(allies[i].x, allies[i].y, 11, unitColor[allies[i].type]);
+                DrawText(TextFormat("%d", (int)allies[i].hp), allies[i].x - 10, allies[i].y - 28, 16, unitColor[allies[i].type]);
             }
         }
 
@@ -261,7 +278,8 @@ int main()
             if (survival.pauseTimer > 0)
             {
                 int remaining = (int)(WAVE_PAUSE - survival.pauseTimer) + 1;
-                DrawText(TextFormat("Prochaine vague dans %d", remaining), 250, 250, 30, YELLOW);
+                const char *text = TextFormat("Prochaine vague dans %d", remaining);
+                DrawText(text, (COLS * TILE_SIZE - MeasureText(text, 30)) / 2, 160, 30, YELLOW);
             }
             if (playerLost == 1)
             {
@@ -280,6 +298,7 @@ int main()
         EndDrawing();
     }
 
+    unloadMapTextures();
     CloseWindow();
     return 0;
 }

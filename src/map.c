@@ -1,16 +1,246 @@
+#include <stddef.h>
+#include "raylib.h"
 #include "map.h"
 
-int map[ROWS][COLS] = {
-    {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
-    {1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0},
-    {0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0},
-    {0, 0, 0, 1, 0, 0, 1, 1, 1, 1, 0, 0},
-    {0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0},
-    {0, 0, 0, 1, 1, 1, 1, 0, 0, 1, 0, 0},
-    {0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0},
-    {0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1},
-    {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+MapInfo maps[MAP_COUNT] = {
+    {
+        "Classique", NULL, 1,
+        {
+            {8, {0, 6, 6, 13, 13, 20, 20, 26}, {1, 1, 7, 7, 1, 1, 7, 7}},
+        },
+        {
+            {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+            {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+            {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+            {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+            {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+            {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+            {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+            {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+            {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+        },
+    },
+    {
+        "Mustafar", "assets/maps/mustafar.png", 2,
+        {
+            {4, {1, 3, 23, 25}, {4, 2, 2, 4}},
+            {4, {1, 3, 23, 25}, {4, 6, 6, 4}},
+        },
+        {
+            {9, 9, 9, 9, 9, 9, 0, 0, 0, 0, 9, 9, 9, 9, 9, 9, 0, 0, 0, 0, 9, 9, 9, 9, 9, 9, 9},
+            {9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9},
+            {9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9},
+            {9, 9, 9, 9, 9, 0, 0, 0, 0, 9, 9, 0, 0, 0, 0, 0, 9, 9, 0, 0, 0, 0, 9, 9, 9, 9, 9},
+            {9, 9, 9, 9, 9, 0, 0, 0, 0, 9, 9, 0, 0, 0, 0, 0, 9, 9, 0, 0, 0, 0, 9, 9, 9, 9, 9},
+            {9, 9, 9, 9, 9, 0, 0, 0, 0, 9, 9, 0, 0, 0, 0, 0, 9, 9, 0, 0, 0, 0, 9, 9, 9, 9, 9},
+            {9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9},
+            {9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9},
+            {9, 9, 9, 9, 0, 0, 0, 0, 9, 9, 9, 9, 0, 0, 0, 0, 9, 9, 9, 0, 0, 0, 0, 9, 9, 9, 9},
+        },
+    },
+    {
+        "Hangar imperial", "assets/maps/hangar.png", 3,
+        {
+            {4, {1, 3, 23, 25}, {3, 1, 1, 3}},
+            {2, {1, 25}, {3, 3}},
+            {4, {1, 4, 22, 25}, {3, 6, 6, 3}},
+        },
+        {
+            {9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9},
+            {9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9},
+            {9, 9, 9, 9, 0, 0, 0, 0, 0, 0, 0, 0, 9, 9, 9, 0, 0, 0, 0, 0, 0, 0, 0, 9, 9, 9, 9},
+            {9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9},
+            {9, 9, 9, 9, 0, 0, 0, 0, 0, 0, 0, 0, 9, 9, 9, 0, 0, 0, 0, 0, 0, 0, 0, 9, 9, 9, 9},
+            {9, 9, 9, 9, 0, 0, 0, 0, 0, 0, 0, 0, 9, 9, 9, 0, 0, 0, 0, 0, 0, 0, 0, 9, 9, 9, 9},
+            {9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9},
+            {9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9},
+            {9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9},
+        },
+    },
+    {
+        "Tatooine", "assets/maps/tatooine.png", 2,
+        {
+            {7, {1, 4, 10, 13, 16, 22, 25}, {4, 1, 1, 4, 7, 7, 4}},
+            {7, {1, 4, 10, 13, 16, 22, 25}, {4, 7, 7, 4, 1, 1, 4}},
+        },
+        {
+            {9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 0, 0, 0, 0, 0, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9},
+            {9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9},
+            {9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 0, 0, 0, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9},
+            {9, 9, 9, 9, 9, 0, 0, 0, 0, 0, 9, 9, 9, 9, 9, 9, 9, 0, 0, 0, 0, 0, 9, 9, 9, 9, 9},
+            {9, 9, 9, 9, 9, 0, 0, 0, 0, 0, 9, 9, 9, 9, 9, 9, 9, 0, 0, 0, 0, 0, 9, 9, 9, 9, 9},
+            {9, 9, 9, 9, 9, 0, 0, 0, 0, 0, 9, 9, 9, 9, 9, 9, 9, 0, 0, 0, 0, 0, 9, 9, 9, 9, 9},
+            {9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 0, 0, 0, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9},
+            {9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9},
+            {9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 0, 0, 0, 0, 0, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9},
+        },
+    },
 };
 
-int waypointCol[WAYPOINT_COUNT] = {0, 3, 3, 6, 6, 9, 9, 11};
-int waypointRow[WAYPOINT_COUNT] = {1, 1, 5, 5, 3, 3, 7, 7};
+int map[ROWS][COLS];
+Lane lanes[MAX_LANES];
+int laneCount = 0;
+
+Texture2D mapTextures[MAP_COUNT];
+int currentMap = 0;
+
+void loadMapTextures(void)
+{
+    for (int i = 0; i < MAP_COUNT; i++)
+    {
+        mapTextures[i].id = 0;
+        if (maps[i].imagePath != NULL)
+        {
+            mapTextures[i] = LoadTexture(maps[i].imagePath);
+        }
+    }
+}
+
+void unloadMapTextures(void)
+{
+    for (int i = 0; i < MAP_COUNT; i++)
+    {
+        if (mapTextures[i].id != 0)
+        {
+            UnloadTexture(mapTextures[i]);
+        }
+    }
+}
+
+// Avance d'une case vers la cible, comme le font les unites
+void stepToward(int *col, int *row, int targetCol, int targetRow)
+{
+    if (*col < targetCol)
+    {
+        *col = *col + 1;
+    }
+    else if (*col > targetCol)
+    {
+        *col = *col - 1;
+    }
+
+    if (*row < targetRow)
+    {
+        *row = *row + 1;
+    }
+    else if (*row > targetRow)
+    {
+        *row = *row - 1;
+    }
+}
+
+void loadMap(int index)
+{
+    currentMap = index;
+
+    for (int row = 0; row < ROWS; row++)
+    {
+        for (int col = 0; col < COLS; col++)
+        {
+            map[row][col] = maps[index].layout[row][col];
+        }
+    }
+
+    laneCount = maps[index].laneCount;
+    for (int l = 0; l < laneCount; l++)
+    {
+        lanes[l] = maps[index].lanes[l];
+
+        for (int i = 0; i < lanes[l].count - 1; i++)
+        {
+            int col = lanes[l].col[i];
+            int row = lanes[l].row[i];
+            map[row][col] = 1;
+
+            while (col != lanes[l].col[i + 1] || row != lanes[l].row[i + 1])
+            {
+                stepToward(&col, &row, lanes[l].col[i + 1], lanes[l].row[i + 1]);
+                map[row][col] = 1;
+            }
+        }
+    }
+}
+
+int nearestLane(int col, int row)
+{
+    int laneDistance[MAX_LANES];
+
+    for (int l = 0; l < laneCount; l++)
+    {
+        laneDistance[l] = 100000;
+
+        for (int i = 0; i < lanes[l].count - 1; i++)
+        {
+            int c = lanes[l].col[i];
+            int r = lanes[l].row[i];
+
+            while (1)
+            {
+                int distance = (c - col) * (c - col) + (r - row) * (r - row);
+                if (distance < laneDistance[l])
+                {
+                    laneDistance[l] = distance;
+                }
+
+                if (c == lanes[l].col[i + 1] && r == lanes[l].row[i + 1])
+                {
+                    break;
+                }
+                stepToward(&c, &r, lanes[l].col[i + 1], lanes[l].row[i + 1]);
+            }
+        }
+    }
+
+    int best = 0;
+    for (int l = 1; l < laneCount; l++)
+    {
+        if (laneDistance[l] < laneDistance[best])
+        {
+            best = l;
+        }
+    }
+
+    // En cas d'egalite, on tire au hasard parmi les chemins les plus proches
+    int candidates[MAX_LANES];
+    int count = 0;
+    for (int l = 0; l < laneCount; l++)
+    {
+        if (laneDistance[l] == laneDistance[best])
+        {
+            candidates[count] = l;
+            count = count + 1;
+        }
+    }
+    return candidates[GetRandomValue(0, count - 1)];
+}
+
+void drawMap(void)
+{
+    Texture2D background = mapTextures[currentMap];
+
+    if (background.id != 0)
+    {
+        Rectangle source = {0, 0, background.width, background.height};
+        Rectangle dest = {0, 0, COLS * TILE_SIZE, ROWS * TILE_SIZE};
+        DrawTexturePro(background, source, dest, (Vector2){0, 0}, 0, WHITE);
+    }
+
+    for (int row = 0; row < ROWS; row++)
+    {
+        for (int col = 0; col < COLS; col++)
+        {
+            int x = col * TILE_SIZE;
+            int y = row * TILE_SIZE;
+
+            if (background.id == 0 && map[row][col] == 1)
+            {
+                DrawRectangle(x, y, TILE_SIZE, TILE_SIZE, BROWN);
+            }
+
+            if (map[row][col] == 0)
+            {
+                DrawRectangleLines(x, y, TILE_SIZE, TILE_SIZE, Fade(WHITE, 0.25f));
+            }
+        }
+    }
+}

@@ -55,11 +55,11 @@ void drawVersusEnd(int playerWon)
     DrawRectangle(0, 0, COLS * TILE_SIZE, ROWS * TILE_SIZE, Fade(BLACK, 0.7f));
     if (playerWon == 1)
     {
-        DrawText("VICTOIRE", 230, 200, 60, GREEN);
+        DrawText("VICTOIRE", (COLS * TILE_SIZE - MeasureText("VICTOIRE", 60)) / 2, 110, 60, GREEN);
     }
     else
     {
-        DrawText("DEFAITE", 250, 200, 60, RED);
+        DrawText("DEFAITE", (COLS * TILE_SIZE - MeasureText("DEFAITE", 60)) / 2, 110, 60, RED);
     }
-    DrawText("Appuie sur R pour revenir au menu", 200, 320, 20, WHITE);
+    DrawText("Appuie sur R pour revenir au menu", (COLS * TILE_SIZE - MeasureText("Appuie sur R pour revenir au menu", 20)) / 2, 210, 20, WHITE);
 }

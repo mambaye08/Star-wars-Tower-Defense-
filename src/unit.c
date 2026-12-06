@@ -2,7 +2,7 @@
 #include "map.h"
 #include "unit.h"
 
-void spawnUnit(Unit *u, int dir, float hp, float damage)
+void spawnUnit(Unit *u, int dir, float hp, float damage, int lane)
 {
     int start;
     if (dir == 1)
@@ -11,11 +11,12 @@ void spawnUnit(Unit *u, int dir, float hp, float damage)
     }
     else
     {
-        start = WAYPOINT_COUNT - 1;
+        start = lanes[lane].count - 1;
     }
 
-    u->x = waypointCol[start] * TILE_SIZE + TILE_SIZE / 2;
-    u->y = waypointRow[start] * TILE_SIZE + TILE_SIZE / 2;
+    u->x = lanes[lane].col[start] * TILE_SIZE + TILE_SIZE / 2;
+    u->y = lanes[lane].row[start] * TILE_SIZE + TILE_SIZE / 2;
+    u->lane = lane;
     u->target = start + dir;
     u->dir = dir;
     u->hp = hp;
@@ -27,7 +28,7 @@ void spawnUnit(Unit *u, int dir, float hp, float damage)
 
 void resetEnemy(Unit *u)
 {
-    spawnUnit(u, 1, 100, 20);
+    spawnUnit(u, 1, 100, 20, GetRandomValue(0, laneCount - 1));
 }
 
 void moveUnit(Unit *u, float speed)
@@ -37,10 +38,12 @@ void moveUnit(Unit *u, float speed)
         return;
     }
 
-    if (u->target >= 0 && u->target < WAYPOINT_COUNT)
+    Lane *lane = &lanes[u->lane];
+
+    if (u->target >= 0 && u->target < lane->count)
     {
-        float targetX = waypointCol[u->target] * TILE_SIZE + TILE_SIZE / 2;
-        float targetY = waypointRow[u->target] * TILE_SIZE + TILE_SIZE / 2;
+        float targetX = lane->col[u->target] * TILE_SIZE + TILE_SIZE / 2;
+        float targetY = lane->row[u->target] * TILE_SIZE + TILE_SIZE / 2;
         float step = speed * GetFrameTime();
 
         if (u->x < targetX)

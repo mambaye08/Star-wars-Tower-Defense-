@@ -1,10 +1,12 @@
 #ifndef CONFIG_H
 #define CONFIG_H
 
-#define TILE_SIZE 64
-#define COLS 12
+#define TILE_SIZE 48
+#define COLS 27
 #define ROWS 9
-#define WAYPOINT_COUNT 8
+#define MAX_WAYPOINTS 16
+#define MAX_LANES 3
+#define MAP_COUNT 4
 #define HUD_HEIGHT 100
 
 #define MAX_ENERGY 10

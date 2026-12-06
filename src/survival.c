@@ -50,9 +50,11 @@ void updateSurvival(Unit enemies[], Survival *s)
 
 void drawGameOver(Survival s) {
     DrawRectangle(0, 0, COLS * TILE_SIZE, ROWS * TILE_SIZE, Fade(BLACK, 0.7f));
-    DrawText("GAME OVER", 220, 150, 60, RED);
-    DrawText(TextFormat("Vague atteinte : %d", s.wave), 240, 250, 30, WHITE);
-    DrawText(TextFormat("Ennemis detruits : %d", s.kills), 220, 300, 30, WHITE);
-    DrawText(TextFormat("Appuie sur R pour rejouer"), 250, 400, 20, WHITE);
+    DrawText("GAME OVER", (COLS * TILE_SIZE - MeasureText("GAME OVER", 60)) / 2, 60, 60, RED);
+    const char *waveText = TextFormat("Vague atteinte : %d", s.wave);
+    DrawText(waveText, (COLS * TILE_SIZE - MeasureText(waveText, 30)) / 2, 150, 30, WHITE);
+    const char *killText = TextFormat("Ennemis detruits : %d", s.kills);
+    DrawText(killText, (COLS * TILE_SIZE - MeasureText(killText, 30)) / 2, 195, 30, WHITE);
+    DrawText("Appuie sur R pour revenir au menu", (COLS * TILE_SIZE - MeasureText("Appuie sur R pour revenir au menu", 20)) / 2, 270, 20, WHITE);
 
 }

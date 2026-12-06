@@ -1,6 +1,7 @@
 #include "raylib.h"
 #include "config.h"
 #include "building.h"
+#include "map.h"
 
 float unitHp[CARD_COUNT] = {100, 200, 150, 0, 80};
 float unitDamage[CARD_COUNT] = {30, 60, 50, 0, 20};
@@ -112,7 +113,8 @@ void updateBuildings(Building buildings[], Unit units[], int count, int dir)
                 {
                     int t = buildings[i].type;
                     float bonus = eliteBonus(buildings[i]);
-                    spawnUnit(&units[j], dir, unitHp[t] * bonus, unitDamage[t] * bonus);
+                    int lane = nearestLane(buildings[i].col, buildings[i].row);
+                    spawnUnit(&units[j], dir, unitHp[t] * bonus, unitDamage[t] * bonus, lane);
                     units[j].type = t;
                     break;
                 }
@@ -168,20 +170,20 @@ void drawBuildings(Building buildings[], Color background, Color towerColor)
 
         if (t == TOWER_TYPE)
         {
-            DrawRectangle(x + 12, y + 12, TILE_SIZE - 24, TILE_SIZE - 24, towerColor);
+            DrawRectangle(x + 8, y + 8, TILE_SIZE - 16, TILE_SIZE - 16, towerColor);
         }
         else
         {
-            DrawRectangle(x + 8, y + 8, TILE_SIZE - 16, TILE_SIZE - 16, background);
-            DrawRectangleLines(x + 8, y + 8, TILE_SIZE - 16, TILE_SIZE - 16, unitColor[t]);
+            DrawRectangle(x + 4, y + 4, TILE_SIZE - 8, TILE_SIZE - 8, background);
+            DrawRectangleLines(x + 4, y + 4, TILE_SIZE - 8, TILE_SIZE - 8, unitColor[t]);
 
             float progress = buildings[i].timer / productionDelay(buildings[i]);
-            DrawRectangle(x + 8, y + TILE_SIZE - 14, (TILE_SIZE - 16) * progress, 4, unitColor[t]);
+            DrawRectangle(x + 4, y + TILE_SIZE - 9, (TILE_SIZE - 8) * progress, 4, unitColor[t]);
         }
 
         if (buildings[i].level > 1)
         {
-            DrawText(TextFormat("%d", buildings[i].level), x + 14, y + 14, 20, YELLOW);
+            DrawText(TextFormat("%d", buildings[i].level), x + 6, y + 4, 16, YELLOW);
         }
     }
 }
