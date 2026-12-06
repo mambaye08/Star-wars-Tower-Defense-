@@ -2,8 +2,8 @@
 # nom  pv_unite  degats_unite  delai_production(s)  cout_energie
 # La Tour n'est pas un batiment de production : ses pv, degats et delai ne servent pas
 # Vaisseau et Droide ne combattent pas : leurs degats sont a 0 (le vaisseau vole, le droide soigne)
-Caserne 100 30 4 3
-Temple  200 60 8 6
-Hangar  120 0  7 5
-Tour    0   0  0 3
-Atelier 80  0  3 4
+Caserne 100 30 8  3
+Temple  200 60 14 6
+Hangar  120 0  12 5
+Tour    0   0  0  3
+Atelier 80  0  10 4

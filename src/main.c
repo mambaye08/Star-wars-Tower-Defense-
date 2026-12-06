@@ -9,12 +9,31 @@
 #include "stats.h"
 #include "sprites.h"
 
-void drawHud(int baseHp, float energy, int selectedCard)
+void drawBaseBar(int x, int y, const char *name, int hp, int maxHp, Color color)
 {
-    DrawText(TextFormat("PV base : %d", baseHp), 10, 10, 20, WHITE);
-    DrawRectangle(10, 40, 200, 20, DARKGRAY);
-    DrawRectangle(10, 40, 200 * energy / MAX_ENERGY, 20, PURPLE);
-    DrawText(TextFormat("Energy : %d", (int)energy), 220, 40, 20, WHITE);
+    int width = 300;
+    int height = 22;
+    float ratio = (float)hp / maxHp;
+    if (ratio < 0)
+    {
+        ratio = 0;
+    }
+
+    DrawRectangle(x, y, width, height, Fade(BLACK, 0.6f));
+    DrawRectangle(x, y, width * ratio, height, color);
+    DrawRectangleLines(x, y, width, height, WHITE);
+    DrawText(TextFormat("%s : %d / %d", name, hp, maxHp), x + 8, y + 3, 18, WHITE);
+}
+
+void drawHud(float energy, int selectedCard)
+{
+    // Barre d'energie, dans le bandeau du bas a droite
+    int barX = COLS * TILE_SIZE - 320;
+    int barY = ROWS * TILE_SIZE + 40;
+    DrawText(TextFormat("Energie : %d / %d", (int)energy, MAX_ENERGY), barX, barY - 28, 20, WHITE);
+    DrawRectangle(barX, barY, 300, 22, DARKGRAY);
+    DrawRectangle(barX, barY, 300 * energy / MAX_ENERGY, 22, PURPLE);
+    DrawRectangleLines(barX, barY, 300, 22, WHITE);
 
     for (int i = 0; i < CARD_COUNT; i++)
     {
@@ -69,7 +88,7 @@ int main()
     int mode = 0;
     int mapChosen = 0;
     float speed = 100;
-    int baseHp = 10;
+    int baseHp = BASE_HP;
     float energy = 5;
     int selectedCard = -1;
     int selectedBuilding = -1;
@@ -88,7 +107,7 @@ int main()
         // Remise a zero de la partie
         if (needReset == 1)
         {
-            baseHp = 10;
+            baseHp = BASE_HP;
             energy = 5;
             selectedCard = -1;
             selectedBuilding = -1;
@@ -284,12 +303,13 @@ int main()
             }
         }
 
-        drawHud(baseHp, energy, selectedCard);
+        drawHud(energy, selectedCard);
+        drawBaseBar(COLS * TILE_SIZE - 310, 8, "Base Jedi", baseHp, BASE_HP, BLUE);
         drawUpgradePanel(buildings, selectedBuilding, energy);
 
         if (mode == 1)
         {
-            DrawText(TextFormat("Vague %d", survival.wave), COLS * TILE_SIZE - 120, 10, 20, YELLOW);
+            DrawText(TextFormat("Vague %d", survival.wave), 10, 10, 24, YELLOW);
             if (survival.pauseTimer > 0)
             {
                 int remaining = (int)(WAVE_PAUSE - survival.pauseTimer) + 1;
@@ -303,7 +323,7 @@ int main()
         }
         else
         {
-            DrawText(TextFormat("Base ennemie : %d", versus.enemyBaseHp), COLS * TILE_SIZE - 220, 10, 20, RED);
+            drawBaseBar(10, 8, "Base Sith", versus.enemyBaseHp, ENEMY_BASE_HP, RED);
             if (playerLost == 1 || playerWon == 1)
             {
                 drawVersusEnd(playerWon);

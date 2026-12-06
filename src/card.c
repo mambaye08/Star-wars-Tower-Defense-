@@ -68,16 +68,18 @@ void handleClick(float *energy, int *selectedCard, int *selectedBuilding, Buildi
     int row = mouse.y / TILE_SIZE;
     int card = *selectedCard;
 
+    // Clic sur un de nos batiments : on le selectionne, meme si une carte etait choisie
+    if (map[row][col] == 3)
+    {
+        *selectedBuilding = findBuilding(buildings, col, row);
+        *selectedCard = -1;
+        return;
+    }
+
+    *selectedBuilding = -1;
+
     if (card == -1)
     {
-        if (map[row][col] == 3)
-        {
-            *selectedBuilding = findBuilding(buildings, col, row);
-        }
-        else
-        {
-            *selectedBuilding = -1;
-        }
         return;
     }
 
