@@ -4,9 +4,10 @@
 #include "config.h"
 #include "building.h"
 
-extern const char *cardNames[CARD_COUNT];
+extern char cardNames[CARD_COUNT][CARD_NAME_LEN];
 extern int cardCost[CARD_COUNT];
 
-void handleClick(float *energy, int *selectedCard, Building buildings[]);
+void handleClick(float *energy, int *selectedCard, int *selectedBuilding, Building buildings[]);
+void drawUpgradePanel(Building buildings[], int selectedBuilding, float energy);
 
 #endif

@@ -1,0 +1,8 @@
+# Statistiques des cartes, une ligne par carte, dans l'ordre d'affichage
+# nom  pv_unite  degats_unite  delai_production(s)  cout_energie
+# La Tour n'est pas un batiment de production : ses pv, degats et delai ne servent pas
+Caserne 100 30 4 3
+Temple  200 60 8 6
+Hangar  150 50 7 5
+Tour    0   0  0 3
+Atelier 80  20 3 4

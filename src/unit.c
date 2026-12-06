@@ -84,28 +84,6 @@ void moveUnit(Unit *u, float speed)
     }
 }
 
-void towersAttack(Unit *u, float range, float damage, int towerValue)
-{
-    for (int row = 0; row < ROWS; row++)
-    {
-        for (int col = 0; col < COLS; col++)
-        {
-            if (map[row][col] == towerValue)
-            {
-                float towerX = col * TILE_SIZE + TILE_SIZE / 2;
-                float towerY = row * TILE_SIZE + TILE_SIZE / 2;
-                float dx = u->x - towerX;
-                float dy = u->y - towerY;
-
-                if (dx * dx + dy * dy < range * range)
-                {
-                    u->hp = u->hp - damage * GetFrameTime();
-                }
-            }
-        }
-    }
-}
-
 void unitsFight(Unit a[], int countA, Unit b[], int countB)
 {
     for (int i = 0; i < countA; i++)

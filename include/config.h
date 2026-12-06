@@ -13,6 +13,7 @@
 #define CARD_COUNT 5
 #define CARD_W 80
 #define CARD_H 80
+#define CARD_NAME_LEN 16
 
 #define MAX_ENEMIES 20
 #define MAX_ALLIES 20
@@ -23,5 +24,11 @@
 #define WAVE_PAUSE 5.0f
 #define ENEMY_BASE_HP 10
 #define AI_DELAY 3.0f
+
+#define TOWER_TYPE 3
+#define TOWER_DAMAGE 30
+#define TOWER_RANGE 150
+#define UPGRADE_COST 4
+#define MAX_LEVEL 3
 
 #endif

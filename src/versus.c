@@ -39,18 +39,11 @@ void updateAI(Versus *v, Building enemyBuildings[])
 
         if (map[row][col] == 0)
         {
-            if (card == 3)
+            if (placeBuilding(enemyBuildings, col, row, card) == 0)
             {
-                map[row][col] = 4;
+                return;
             }
-            else
-            {
-                if (placeBuilding(enemyBuildings, col, row, card) == 0)
-                {
-                    return;
-                }
-                map[row][col] = 5;
-            }
+            map[row][col] = 5;
             v->energy = v->energy - cardCost[card];
             return;
         }

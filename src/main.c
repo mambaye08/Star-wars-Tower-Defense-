@@ -6,28 +6,9 @@
 #include "survival.h"
 #include "building.h"
 #include "versus.h"
+#include "stats.h"
 
-void drawTowerLasers(int x, int y, Unit targets[], int count, float range, Color color)
-{
-    float towerX = x + TILE_SIZE / 2;
-    float towerY = y + TILE_SIZE / 2;
-
-    for (int i = 0; i < count; i++)
-    {
-        if (targets[i].active == 1)
-        {
-            float dx = targets[i].x - towerX;
-            float dy = targets[i].y - towerY;
-
-            if (dx * dx + dy * dy < range * range)
-            {
-                DrawLine(towerX, towerY, targets[i].x, targets[i].y, color);
-            }
-        }
-    }
-}
-
-void drawMap(Unit enemies[], Unit allies[], float range)
+void drawMap(void)
 {
     for (int row = 0; row < ROWS; row++)
     {
@@ -39,18 +20,6 @@ void drawMap(Unit enemies[], Unit allies[], float range)
             if (map[row][col] == 1)
             {
                 DrawRectangle(x, y, TILE_SIZE, TILE_SIZE, BROWN);
-            }
-
-            if (map[row][col] == 2)
-            {
-                DrawRectangle(x + 12, y + 12, TILE_SIZE - 24, TILE_SIZE - 24, BLUE);
-                drawTowerLasers(x, y, enemies, MAX_ENEMIES, range, GREEN);
-            }
-
-            if (map[row][col] == 4)
-            {
-                DrawRectangle(x + 12, y + 12, TILE_SIZE - 24, TILE_SIZE - 24, RED);
-                drawTowerLasers(x, y, allies, MAX_ALLIES, range, PINK);
             }
 
             DrawRectangleLines(x, y, TILE_SIZE, TILE_SIZE, DARKGRAY);
@@ -93,14 +62,14 @@ int main()
 {
     InitWindow(COLS * TILE_SIZE, ROWS * TILE_SIZE + HUD_HEIGHT, "Star Wars Tower Defense");
     SetTargetFPS(60);
+    loadStats("data/cartes.txt");
 
     int mode = 0;
     float speed = 100;
     int baseHp = 10;
-    float range = 150;
-    float damage = 30;
     float energy = 5;
     int selectedCard = -1;
+    int selectedBuilding = -1;
 
     Unit enemies[MAX_ENEMIES];
     Unit allies[MAX_ALLIES];
@@ -119,6 +88,7 @@ int main()
             baseHp = 10;
             energy = 5;
             selectedCard = -1;
+            selectedBuilding = -1;
 
             for (int i = 0; i < MAX_ENEMIES; i++)
             {
@@ -196,6 +166,8 @@ int main()
             }
 
             updateBuildings(buildings, allies, MAX_ALLIES, -1);
+            towersAttack(buildings, enemies, MAX_ENEMIES);
+            towersAttack(enemyBuildings, allies, MAX_ALLIES);
             unitsFight(allies, MAX_ALLIES, enemies, MAX_ENEMIES);
 
             // Ennemis
@@ -204,7 +176,6 @@ int main()
                 if (enemies[i].active == 1)
                 {
                     moveUnit(&enemies[i], speed);
-                    towersAttack(&enemies[i], range, damage, 2);
 
                     if (enemies[i].hp <= 0)
                     {
@@ -225,7 +196,6 @@ int main()
                 if (allies[i].active == 1)
                 {
                     moveUnit(&allies[i], speed);
-                    towersAttack(&allies[i], range, damage, 4);
 
                     if (allies[i].hp <= 0)
                     {
@@ -242,7 +212,7 @@ int main()
                 }
             }
 
-            handleClick(&energy, &selectedCard, buildings);
+            handleClick(&energy, &selectedCard, &selectedBuilding, buildings);
         }
         else if (IsKeyPressed(KEY_R))
         {
@@ -258,9 +228,11 @@ int main()
         {
             DrawRectangle(0, 0, COLS / 2 * TILE_SIZE, ROWS * TILE_SIZE, Fade(RED, 0.15f));
         }
-        drawMap(enemies, allies, range);
-        drawBuildings(buildings, DARKGRAY);
-        drawBuildings(enemyBuildings, MAROON);
+        drawMap();
+        drawBuildings(buildings, DARKGRAY, BLUE);
+        drawBuildings(enemyBuildings, MAROON, RED);
+        drawLasers(buildings, enemies, MAX_ENEMIES, GREEN);
+        drawLasers(enemyBuildings, allies, MAX_ALLIES, PINK);
 
         for (int i = 0; i < MAX_ENEMIES; i++)
         {
@@ -281,6 +253,7 @@ int main()
         }
 
         drawHud(baseHp, energy, selectedCard);
+        drawUpgradePanel(buildings, selectedBuilding, energy);
 
         if (mode == 1)
         {

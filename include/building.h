@@ -10,6 +10,8 @@ typedef struct
     int col;
     int row;
     int type;
+    int level;
+    int spec;
     float timer;
     int active;
 } Building;
@@ -20,7 +22,17 @@ extern float buildingDelay[CARD_COUNT];
 extern Color unitColor[CARD_COUNT];
 
 int placeBuilding(Building buildings[], int col, int row, int type);
+int findBuilding(Building buildings[], int col, int row);
+const char *specName(int type, int spec);
+
+float towerDamage(Building b);
+float towerRange(Building b);
+float productionDelay(Building b);
+float eliteBonus(Building b);
+
 void updateBuildings(Building buildings[], Unit units[], int count, int dir);
-void drawBuildings(Building buildings[], Color background);
+void towersAttack(Building towers[], Unit units[], int count);
+void drawBuildings(Building buildings[], Color background, Color towerColor);
+void drawLasers(Building towers[], Unit targets[], int count, Color color);
 
 #endif
