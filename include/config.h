@@ -28,6 +28,10 @@
 #define AI_DELAY 3.0f
 
 #define TOWER_TYPE 3
+#define SHIP_TYPE 2
+#define DROID_TYPE 4
+#define HEAL_RANGE 80
+#define HEAL_PER_SECOND 15
 #define TOWER_DAMAGE 30
 #define TOWER_RANGE 150
 #define UPGRADE_COST 4

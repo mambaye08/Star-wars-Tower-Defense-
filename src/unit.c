@@ -20,6 +20,7 @@ void spawnUnit(Unit *u, int dir, float hp, float damage, int lane)
     u->target = start + dir;
     u->dir = dir;
     u->hp = hp;
+    u->maxHp = hp;
     u->damage = damage;
     u->type = 0;
     u->fighting = 0;
@@ -100,14 +101,14 @@ void unitsFight(Unit a[], int countA, Unit b[], int countB)
 
     for (int i = 0; i < countA; i++)
     {
-        if (a[i].active == 0)
+        if (a[i].active == 0 || a[i].type == SHIP_TYPE)
         {
             continue;
         }
 
         for (int j = 0; j < countB; j++)
         {
-            if (b[j].active == 0)
+            if (b[j].active == 0 || b[j].type == SHIP_TYPE)
             {
                 continue;
             }
@@ -124,4 +125,44 @@ void unitsFight(Unit a[], int countA, Unit b[], int countB)
             }
         }
     }
+}
+
+void unitsHeal(Unit units[], int count)
+{
+    for (int i = 0; i < count; i++)
+    {
+        if (units[i].active == 0 || units[i].type != DROID_TYPE)
+        {
+            continue;
+        }
+
+        for (int j = 0; j < count; j++)
+        {
+            if (j == i || units[j].active == 0)
+            {
+                continue;
+            }
+
+            float dx = units[j].x - units[i].x;
+            float dy = units[j].y - units[i].y;
+
+            if (dx * dx + dy * dy < HEAL_RANGE * HEAL_RANGE)
+            {
+                units[j].hp = units[j].hp + HEAL_PER_SECOND * GetFrameTime();
+                if (units[j].hp > units[j].maxHp)
+                {
+                    units[j].hp = units[j].maxHp;
+                }
+            }
+        }
+    }
+}
+
+int baseDamage(Unit u)
+{
+    if (u.type == SHIP_TYPE)
+    {
+        return 2;
+    }
+    return 1;
 }

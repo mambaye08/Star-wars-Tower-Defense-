@@ -174,14 +174,61 @@ SpriteInfo sprites[SPRITE_COUNT] = {
             {1639, 141, 37, 51}
         },
     },
+    // x-wing
+    {
+        "Perso/vaiseau/x-wing/assets/x-wing.png", 0, 0, 38,
+        5,
+        {
+            {8, 167, 84, 62},
+            {109, 167, 84, 62},
+            {210, 167, 84, 62},
+            {311, 167, 84, 62},
+            {412, 167, 84, 62}
+        },
+        5,
+        {
+            {8, 167, 84, 62},
+            {109, 167, 84, 62},
+            {210, 167, 84, 62},
+            {311, 167, 84, 62},
+            {412, 167, 84, 62}
+        },
+    },
+    // droide
+    {
+        "Perso/jedi/droide/assets/droide.png", 2, 1, 30,
+        1,
+        {
+            {0, 32, 32, 30}
+        },
+        1,
+        {
+            {0, 32, 32, 30}
+        },
+    },
 };
-
 // Sprite utilise pour chaque carte (-1 = pas encore de sprite, on dessine un rond)
-int playerSprite[CARD_COUNT] = {0, 1, -1, -1, -1};
+int playerSprite[CARD_COUNT] = {0, 1, 6, -1, 7};
 int enemySprite[CARD_COUNT] = {2, 3, 4, -1, 5};
 
 Texture2D spriteTextures[SPRITE_COUNT];
 float spriteScale[SPRITE_COUNT];
+
+// Le fond du droide est violet avec plusieurs nuances : on rend transparent tout pixel "assez violet"
+void removePurpleBackground(Image *image)
+{
+    ImageFormat(image, PIXELFORMAT_UNCOMPRESSED_R8G8B8A8);
+    Color *pixels = (Color *)image->data;
+
+    for (int p = 0; p < image->width * image->height; p++)
+    {
+        Color c = pixels[p];
+        if (c.r > 95 && c.b > 95 && c.r - c.g > 35 && c.b - c.g > 35 && c.r - c.b < 45 && c.b - c.r < 45)
+        {
+            pixels[p].a = 0;
+        }
+    }
+}
 
 void loadSprites(void)
 {
@@ -196,6 +243,10 @@ void loadSprites(void)
             {
                 ImageFormat(&image, PIXELFORMAT_UNCOMPRESSED_R8G8B8A8);
                 ImageColorReplace(&image, MAGENTA, BLANK);
+            }
+            if (sprites[i].colorKey == 2)
+            {
+                removePurpleBackground(&image);
             }
             spriteTextures[i] = LoadTextureFromImage(image);
             UnloadImage(image);
@@ -262,6 +313,13 @@ void drawUnit(Unit u, int index, int enemy, Color fallback)
     if (goesRight != info->facesRight)
     {
         source.width = -source.width;
+    }
+
+    // Les vaisseaux volent : on les dessine plus haut, avec une ombre au sol
+    if (u.type == SHIP_TYPE)
+    {
+        DrawEllipse(u.x, u.y + TILE_SIZE / 4, dest.width / 3, 5, Fade(BLACK, 0.4f));
+        dest.y = dest.y - 16;
     }
 
     DrawTexturePro(spriteTextures[s], source, dest, (Vector2){0, 0}, 0, WHITE);

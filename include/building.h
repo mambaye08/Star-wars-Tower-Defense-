@@ -32,7 +32,9 @@ float eliteBonus(Building b);
 
 void updateBuildings(Building buildings[], Unit units[], int count, int dir);
 void towersAttack(Building towers[], Unit units[], int count);
-void drawBuildings(Building buildings[], Color background, Color towerColor);
+void loadBuildingTextures(void);
+void unloadBuildingTextures(void);
+void drawBuildings(Building buildings[], Color background, Color towerColor, int side);
 void drawLasers(Building towers[], Unit targets[], int count, Color color);
 
 #endif

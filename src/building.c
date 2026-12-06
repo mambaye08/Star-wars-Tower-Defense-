@@ -8,6 +8,44 @@ float unitDamage[CARD_COUNT] = {30, 60, 50, 0, 20};
 float buildingDelay[CARD_COUNT] = {4, 8, 7, 0, 3};
 Color unitColor[CARD_COUNT] = {SKYBLUE, GREEN, ORANGE, BLANK, LIGHTGRAY};
 
+// Images des batiments : [0] = camp du joueur (Jedi), [1] = camp de l'ordinateur (Sith)
+const char *buildingImageNames[CARD_COUNT] = {"caserne", "temple", "hangar", "tour", "atelier"};
+const char *sideNames[2] = {"jedi", "sith"};
+Texture2D buildingTextures[2][CARD_COUNT];
+
+void loadBuildingTextures(void)
+{
+    for (int side = 0; side < 2; side++)
+    {
+        for (int t = 0; t < CARD_COUNT; t++)
+        {
+            const char *path = TextFormat("assets/batiments/%s_%s.png", sideNames[side], buildingImageNames[t]);
+            buildingTextures[side][t].id = 0;
+
+            if (FileExists(path))
+            {
+                buildingTextures[side][t] = LoadTexture(path);
+                GenTextureMipmaps(&buildingTextures[side][t]);
+                SetTextureFilter(buildingTextures[side][t], TEXTURE_FILTER_TRILINEAR);
+            }
+        }
+    }
+}
+
+void unloadBuildingTextures(void)
+{
+    for (int side = 0; side < 2; side++)
+    {
+        for (int t = 0; t < CARD_COUNT; t++)
+        {
+            if (buildingTextures[side][t].id != 0)
+            {
+                UnloadTexture(buildingTextures[side][t]);
+            }
+        }
+    }
+}
+
 int placeBuilding(Building buildings[], int col, int row, int type)
 {
     for (int i = 0; i < MAX_BUILDINGS; i++)
@@ -155,7 +193,7 @@ void towersAttack(Building towers[], Unit units[], int count)
     }
 }
 
-void drawBuildings(Building buildings[], Color background, Color towerColor)
+void drawBuildings(Building buildings[], Color background, Color towerColor, int side)
 {
     for (int i = 0; i < MAX_BUILDINGS; i++)
     {
@@ -167,8 +205,15 @@ void drawBuildings(Building buildings[], Color background, Color towerColor)
         int x = buildings[i].col * TILE_SIZE;
         int y = buildings[i].row * TILE_SIZE;
         int t = buildings[i].type;
+        Texture2D image = buildingTextures[side][t];
 
-        if (t == TOWER_TYPE)
+        if (image.id != 0)
+        {
+            Rectangle source = {0, 0, image.width, image.height};
+            Rectangle dest = {x + 2, y + 2, TILE_SIZE - 4, TILE_SIZE - 4};
+            DrawTexturePro(image, source, dest, (Vector2){0, 0}, 0, WHITE);
+        }
+        else if (t == TOWER_TYPE)
         {
             DrawRectangle(x + 8, y + 8, TILE_SIZE - 16, TILE_SIZE - 16, towerColor);
         }
@@ -176,7 +221,10 @@ void drawBuildings(Building buildings[], Color background, Color towerColor)
         {
             DrawRectangle(x + 4, y + 4, TILE_SIZE - 8, TILE_SIZE - 8, background);
             DrawRectangleLines(x + 4, y + 4, TILE_SIZE - 8, TILE_SIZE - 8, unitColor[t]);
+        }
 
+        if (t != TOWER_TYPE)
+        {
             float progress = buildings[i].timer / productionDelay(buildings[i]);
             DrawRectangle(x + 4, y + TILE_SIZE - 9, (TILE_SIZE - 8) * progress, 4, unitColor[t]);
         }

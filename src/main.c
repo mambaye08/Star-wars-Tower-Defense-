@@ -57,9 +57,13 @@ void drawMapMenu(void)
 int main()
 {
     InitWindow(COLS * TILE_SIZE, ROWS * TILE_SIZE + HUD_HEIGHT, "Star Wars Tower Defense");
+    InitAudioDevice();
+    Sound selectSound = LoadSound("assets/sons/select_court.wav");
+
     SetTargetFPS(60);
     loadMapTextures();
     loadSprites();
+    loadBuildingTextures();
     loadStats("data/cartes.txt");
 
     int mode = 0;
@@ -128,10 +132,12 @@ int main()
         {
             if (IsKeyPressed(KEY_ONE))
             {
+                PlaySound(selectSound);
                 mode = 1;
             }
             if (IsKeyPressed(KEY_TWO))
             {
+                PlaySound(selectSound);
                 mode = 2;
             }
 
@@ -149,6 +155,7 @@ int main()
             {
                 if (IsKeyPressed(KEY_ONE + i))
                 {
+                    PlaySound(selectSound);
                     loadMap(i);
                     mapChosen = 1;
                 }
@@ -187,6 +194,8 @@ int main()
             towersAttack(buildings, enemies, MAX_ENEMIES);
             towersAttack(enemyBuildings, allies, MAX_ALLIES);
             unitsFight(allies, MAX_ALLIES, enemies, MAX_ENEMIES);
+            unitsHeal(allies, MAX_ALLIES);
+            unitsHeal(enemies, MAX_ENEMIES);
 
             // Ennemis
             for (int i = 0; i < MAX_ENEMIES; i++)
@@ -202,7 +211,7 @@ int main()
                     }
                     else if (enemies[i].target == lanes[enemies[i].lane].count)
                     {
-                        baseHp = baseHp - 1;
+                        baseHp = baseHp - baseDamage(enemies[i]);
                         enemies[i].active = 0;
                     }
                 }
@@ -223,22 +232,26 @@ int main()
                     {
                         if (mode == 2)
                         {
-                            versus.enemyBaseHp = versus.enemyBaseHp - 1;
+                            versus.enemyBaseHp = versus.enemyBaseHp - baseDamage(allies[i]);
                         }
                         allies[i].active = 0;
                     }
                 }
             }
-
+            int previousCard = selectedCard;
             handleClick(&energy, &selectedCard, &selectedBuilding, buildings);
+
+            if (selectedCard != previousCard && selectedCard != -1)
+            {
+                PlaySound(selectSound);
+            }
         }
-        else if (IsKeyPressed(KEY_R))
-        {
+        else if (IsKeyPressed(KEY_R) ) {
+            PlaySound(selectSound);
             mode = 0;
             mapChosen = 0;
             needReset = 1;
         }
-
         // Affichage
         BeginDrawing();
         ClearBackground(BLACK);
@@ -248,8 +261,8 @@ int main()
             DrawRectangle(0, 0, COLS / 2 * TILE_SIZE, ROWS * TILE_SIZE, Fade(RED, 0.15f));
         }
         drawMap();
-        drawBuildings(buildings, DARKGRAY, BLUE);
-        drawBuildings(enemyBuildings, MAROON, RED);
+        drawBuildings(buildings, DARKGRAY, BLUE, 0);
+        drawBuildings(enemyBuildings, MAROON, RED, 1);
         drawLasers(buildings, enemies, MAX_ENEMIES, GREEN);
         drawLasers(enemyBuildings, allies, MAX_ALLIES, PINK);
 
@@ -302,6 +315,9 @@ int main()
 
     unloadMapTextures();
     unloadSprites();
+    unloadBuildingTextures();
+    UnloadSound(selectSound);
+    CloseAudioDevice();
     CloseWindow();
     return 0;
 }

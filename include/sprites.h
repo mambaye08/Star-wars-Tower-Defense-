@@ -5,7 +5,7 @@
 #include "unit.h"
 
 #define MAX_SPRITE_FRAMES 16
-#define SPRITE_COUNT 6
+#define SPRITE_COUNT 8
 
 typedef struct
 {
