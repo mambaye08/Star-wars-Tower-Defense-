@@ -62,6 +62,15 @@ void drawMenu(void)
     drawCentered("STAR WARS TOWER DEFENSE", 120, 40, YELLOW);
     drawCentered("1 : Mode survie", 230, 30, WHITE);
     drawCentered("2 : Mode affrontement", 280, 30, WHITE);
+    drawCentered("Echap : quitter", 380, 20, GRAY);
+}
+
+void drawPause(void)
+{
+    DrawRectangle(0, 0, COLS * TILE_SIZE, ROWS * TILE_SIZE + HUD_HEIGHT, Fade(BLACK, 0.7f));
+    drawCentered("PAUSE", 110, 60, YELLOW);
+    drawCentered("P : reprendre", 220, 30, WHITE);
+    drawCentered("Entree : retour au menu", 270, 30, WHITE);
 }
 
 void drawMapMenu(void)
@@ -101,6 +110,7 @@ int main()
     Versus versus;
 
     int needReset = 1;
+    int paused = 0;
 
     while (!WindowShouldClose())
     {
@@ -143,6 +153,7 @@ int main()
             survival.kills = 0;
 
             initVersus(&versus);
+            paused = 0;
             needReset = 0;
         }
 
@@ -189,9 +200,31 @@ int main()
 
         int playerLost = baseHp <= 0;
         int playerWon = mode == 2 && versus.enemyBaseHp <= 0;
+        int gameOver = playerLost == 1 || playerWon == 1;
+
+        // Pause
+        if (gameOver == 0 && IsKeyPressed(KEY_P))
+        {
+            PlaySound(selectSound);
+            if (paused == 0)
+            {
+                paused = 1;
+            }
+            else
+            {
+                paused = 0;
+            }
+        }
+        if (paused == 1 && IsKeyPressed(KEY_ENTER))
+        {
+            PlaySound(selectSound);
+            mode = 0;
+            mapChosen = 0;
+            needReset = 1;
+        }
 
         // Logique du jeu
-        if (playerLost == 0 && playerWon == 0)
+        if (gameOver == 0 && paused == 0)
         {
             energy = energy + ENERGY_REGEN * GetFrameTime();
             if (energy > MAX_ENERGY)
@@ -265,7 +298,8 @@ int main()
                 PlaySound(selectSound);
             }
         }
-        else if (IsKeyPressed(KEY_R) ) {
+        else if (gameOver == 1 && IsKeyPressed(KEY_R))
+        {
             PlaySound(selectSound);
             mode = 0;
             mapChosen = 0;
@@ -328,6 +362,11 @@ int main()
             {
                 drawVersusEnd(playerWon);
             }
+        }
+
+        if (paused == 1)
+        {
+            drawPause();
         }
 
         EndDrawing();
