@@ -4,10 +4,12 @@
 #include "config.h"
 #include "building.h"
 
-extern char cardNames[CARD_COUNT][CARD_NAME_LEN];
-extern int cardCost[CARD_COUNT];
+// Cartes du bas de l'ecran et panneau d'amelioration
 
-void handleClick(float *energy, int *selectedCard, int *selectedBuilding, Building buildings[]);
+extern char cardNames[CARD_COUNT][CARD_NAME_LEN];   // noms des cartes
+extern int cardCost[CARD_COUNT];                     // couts en energie
+
+void handleClick(float *energy, int *selectedCard, int *selectedBuilding, Building buildings[]);  // choix de carte, pose, selection et amelioration
 void drawUpgradePanel(Building buildings[], int selectedBuilding, float energy);
 
 #endif

@@ -10,6 +10,7 @@
 #include "sprites.h"
 
 Texture2D sideLogos[2];
+Texture2D menuBackground;
 
 void loadLogos(void)
 {
@@ -17,6 +18,14 @@ void loadLogos(void)
     sideLogos[SIDE_SITH] = LoadTexture("assets/logos/sith.png");
     SetTextureFilter(sideLogos[SIDE_JEDI], TEXTURE_FILTER_BILINEAR);
     SetTextureFilter(sideLogos[SIDE_SITH], TEXTURE_FILTER_BILINEAR);
+}
+
+void drawMenuBackground(void)
+{
+    Rectangle source = {0, 0, menuBackground.width, menuBackground.height};
+    Rectangle dest = {0, 0, COLS * TILE_SIZE, ROWS * TILE_SIZE + HUD_HEIGHT};
+    DrawTexturePro(menuBackground, source, dest, (Vector2){0, 0}, 0, WHITE);
+    DrawRectangle(0, 0, COLS * TILE_SIZE, ROWS * TILE_SIZE + HUD_HEIGHT, Fade(BLACK, 0.45f));
 }
 
 void unloadLogos(void)
@@ -180,6 +189,7 @@ int main()
     loadSprites();
     loadBuildingTextures();
     loadLogos();
+    menuBackground = LoadTexture("assets/menu/fond.png");
     loadStats("data/cartes.txt");
 
     int mode = 0;
@@ -268,6 +278,7 @@ int main()
 
             BeginDrawing();
             ClearBackground(BLACK);
+            drawMenuBackground();
             drawMenu();
             EndDrawing();
             continue;
@@ -296,6 +307,7 @@ int main()
 
             BeginDrawing();
             ClearBackground(BLACK);
+            drawMenuBackground();
             drawSideMenu();
             EndDrawing();
             continue;
@@ -321,6 +333,7 @@ int main()
 
             BeginDrawing();
             ClearBackground(BLACK);
+            drawMenuBackground();
             drawMapMenu();
             EndDrawing();
             continue;
@@ -519,6 +532,7 @@ int main()
     unloadSprites();
     unloadBuildingTextures();
     unloadLogos();
+    UnloadTexture(menuBackground);
     UnloadSound(selectSound);
     CloseAudioDevice();
     CloseWindow();

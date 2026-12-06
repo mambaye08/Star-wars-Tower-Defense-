@@ -6,7 +6,7 @@
 SpriteInfo sprites[SPRITE_COUNT] = {
     // han
     {
-        "Perso/jedi/han-solo/assets/han-solo.png", 1, 1, 44,
+        "assets/sprites/han-solo.png", 1, 1, 44,
         8,
         {
             {5, 312, 27, 63},
@@ -26,7 +26,7 @@ SpriteInfo sprites[SPRITE_COUNT] = {
     },
     // luke
     {
-        "Perso/jedi/luke-skywalker/assets/luke-skywalker.png", 1, 1, 42,
+        "assets/sprites/luke-skywalker.png", 1, 1, 42,
         8,
         {
             {3, 206, 32, 52},
@@ -57,7 +57,7 @@ SpriteInfo sprites[SPRITE_COUNT] = {
     },
     // stormtrooper
     {
-        "Perso/sith/stormtrooper/assets/stormtrooper.png", 0, 0, 46,
+        "assets/sprites/stormtrooper.png", 0, 0, 46,
         9,
         {
             {566, 63, 28, 49},
@@ -90,7 +90,7 @@ SpriteInfo sprites[SPRITE_COUNT] = {
     },
     // vador
     {
-        "Perso/sith/vador/assets/vader.png", 0, 0, 50,
+        "assets/sprites/vader.png", 0, 0, 50,
         8,
         {
             {671, 61, 42, 49},
@@ -121,7 +121,7 @@ SpriteInfo sprites[SPRITE_COUNT] = {
     },
     // heavy
     {
-        "Perso/sith/heavy/assets/heavy.png", 0, 0, 56,
+        "assets/sprites/heavy.png", 0, 0, 56,
         12,
         {
             {102, 339, 117, 89},
@@ -150,7 +150,7 @@ SpriteInfo sprites[SPRITE_COUNT] = {
     },
     // droid
     {
-        "Perso/sith/droid-recruit/assets/droid-recruit.png", 0, 0, 46,
+        "assets/sprites/droid-recruit.png", 0, 0, 46,
         8,
         {
             {753, 76, 38, 50},
@@ -176,7 +176,7 @@ SpriteInfo sprites[SPRITE_COUNT] = {
     },
     // x-wing
     {
-        "Perso/vaiseau/x-wing/assets/x-wing.png", 0, 0, 38,
+        "assets/sprites/x-wing.png", 0, 0, 38,
         5,
         {
             {8, 167, 84, 62},
@@ -196,7 +196,7 @@ SpriteInfo sprites[SPRITE_COUNT] = {
     },
     // droide
     {
-        "Perso/jedi/droide/assets/droide.png", 2, 1, 30,
+        "assets/sprites/droide.png", 2, 1, 30,
         1,
         {
             {0, 32, 32, 30}

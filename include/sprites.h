@@ -4,23 +4,25 @@
 #include "raylib.h"
 #include "unit.h"
 
+// Images animees des unites
+
 #define MAX_SPRITE_FRAMES 16
 #define SPRITE_COUNT 8
 
 typedef struct
 {
-    const char *path;
-    int colorKey;
-    int facesRight;
-    int height;
-    int walkCount;
-    Rectangle walk[MAX_SPRITE_FRAMES];
-    int attackCount;
-    Rectangle attack[MAX_SPRITE_FRAMES];
+    const char *path;                        // fichier image
+    int colorKey;                            // fond a retirer : 0 aucun, 1 rose, 2 violet
+    int facesRight;                          // 1 si le dessin regarde a droite
+    int height;                              // hauteur a l'ecran en pixels
+    int walkCount;                           // nombre d'images de marche
+    Rectangle walk[MAX_SPRITE_FRAMES];       // images de marche
+    int attackCount;                         // nombre d'images d'attaque
+    Rectangle attack[MAX_SPRITE_FRAMES];     // images d'attaque
 } SpriteInfo;
 
 void loadSprites(void);
 void unloadSprites(void);
-void drawUnit(Unit u, int index, int side, Color fallback);
+void drawUnit(Unit u, int index, int side, Color fallback);   // index decale l'animation, fallback : couleur du rond si pas d'image
 
 #endif
