@@ -83,6 +83,7 @@ int laneCount = 0;
 
 Texture2D mapTextures[MAP_COUNT];
 int currentMap = 0;
+int mapFlipped = 0;
 
 void loadMapTextures(void)
 {
@@ -129,15 +130,24 @@ void stepToward(int *col, int *row, int targetCol, int targetRow)
     }
 }
 
-void loadMap(int index)
+// flipped = 1 : la map est retournee de gauche a droite (quand le joueur choisit les Sith)
+void loadMap(int index, int flipped)
 {
     currentMap = index;
+    mapFlipped = flipped;
 
     for (int row = 0; row < ROWS; row++)
     {
         for (int col = 0; col < COLS; col++)
         {
-            map[row][col] = maps[index].layout[row][col];
+            if (flipped == 1)
+            {
+                map[row][col] = maps[index].layout[row][COLS - 1 - col];
+            }
+            else
+            {
+                map[row][col] = maps[index].layout[row][col];
+            }
         }
     }
 
@@ -145,6 +155,17 @@ void loadMap(int index)
     for (int l = 0; l < laneCount; l++)
     {
         lanes[l] = maps[index].lanes[l];
+
+        // En miroir, on retourne aussi les chemins (et on les parcourt a l'envers pour partir de la gauche)
+        if (flipped == 1)
+        {
+            Lane source = maps[index].lanes[l];
+            for (int i = 0; i < source.count; i++)
+            {
+                lanes[l].col[i] = COLS - 1 - source.col[source.count - 1 - i];
+                lanes[l].row[i] = source.row[source.count - 1 - i];
+            }
+        }
 
         for (int i = 0; i < lanes[l].count - 1; i++)
         {
@@ -221,6 +242,10 @@ void drawMap(void)
     if (background.id != 0)
     {
         Rectangle source = {0, 0, background.width, background.height};
+        if (mapFlipped == 1)
+        {
+            source.width = -source.width;
+        }
         Rectangle dest = {0, 0, COLS * TILE_SIZE, ROWS * TILE_SIZE};
         DrawTexturePro(background, source, dest, (Vector2){0, 0}, 0, WHITE);
     }

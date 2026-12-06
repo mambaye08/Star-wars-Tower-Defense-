@@ -9,9 +9,36 @@
 #include "stats.h"
 #include "sprites.h"
 
-void drawBaseBar(int x, int y, const char *name, int hp, int maxHp, Color color)
+Texture2D sideLogos[2];
+
+void loadLogos(void)
 {
-    int width = 300;
+    sideLogos[SIDE_JEDI] = LoadTexture("assets/logos/jedi.png");
+    sideLogos[SIDE_SITH] = LoadTexture("assets/logos/sith.png");
+    SetTextureFilter(sideLogos[SIDE_JEDI], TEXTURE_FILTER_BILINEAR);
+    SetTextureFilter(sideLogos[SIDE_SITH], TEXTURE_FILTER_BILINEAR);
+}
+
+void unloadLogos(void)
+{
+    UnloadTexture(sideLogos[SIDE_JEDI]);
+    UnloadTexture(sideLogos[SIDE_SITH]);
+}
+
+void drawLogo(int side, float x, float y, float size)
+{
+    Texture2D logo = sideLogos[side];
+    Rectangle source = {0, 0, logo.width, logo.height};
+    Rectangle dest = {x, y, size, size};
+    DrawTexturePro(logo, source, dest, (Vector2){0, 0}, 0, WHITE);
+}
+
+void drawBaseBar(int x, int y, int side, const char *name, int hp, int maxHp, Color color)
+{
+    drawLogo(side, x, y - 4, 30);
+    x = x + 36;
+
+    int width = 264;
     int height = 22;
     float ratio = (float)hp / maxHp;
     if (ratio < 0)
@@ -100,6 +127,16 @@ void drawMenu(void)
     drawButton(menuButton(2), "Quitter");
 }
 
+void drawSideMenu(void)
+{
+    drawCentered("CHOISIS TON CAMP", 100, 40, YELLOW);
+    drawButton(menuButton(0), "Jedi");
+    drawButton(menuButton(1), "Sith");
+    drawLogo(SIDE_JEDI, menuButton(0).x + 10, menuButton(0).y + 5, 44);
+    drawLogo(SIDE_SITH, menuButton(1).x + 10, menuButton(1).y + 5, 44);
+    drawButton(menuButton(2), "Retour");
+}
+
 void drawMapMenu(void)
 {
     drawCentered("CHOISIS LA MAP", 70, 40, YELLOW);
@@ -142,9 +179,12 @@ int main()
     loadMapTextures();
     loadSprites();
     loadBuildingTextures();
+    loadLogos();
     loadStats("data/cartes.txt");
 
     int mode = 0;
+    int sideChosen = 0;
+    int playerSide = SIDE_JEDI;
     int mapChosen = 0;
     float speed = 100;
     int baseHp = BASE_HP;
@@ -233,6 +273,34 @@ int main()
             continue;
         }
 
+        // Choix du camp
+        if (sideChosen == 0)
+        {
+            if (IsKeyPressed(KEY_ONE) || isClicked(menuButton(0)))
+            {
+                PlaySound(selectSound);
+                playerSide = SIDE_JEDI;
+                sideChosen = 1;
+            }
+            if (IsKeyPressed(KEY_TWO) || isClicked(menuButton(1)))
+            {
+                PlaySound(selectSound);
+                playerSide = SIDE_SITH;
+                sideChosen = 1;
+            }
+            if (isClicked(menuButton(2)))
+            {
+                PlaySound(selectSound);
+                mode = 0;
+            }
+
+            BeginDrawing();
+            ClearBackground(BLACK);
+            drawSideMenu();
+            EndDrawing();
+            continue;
+        }
+
         // Choix de la map
         if (mapChosen == 0)
         {
@@ -241,14 +309,14 @@ int main()
                 if (IsKeyPressed(KEY_ONE + i) || isClicked(mapThumbnail(i)))
                 {
                     PlaySound(selectSound);
-                    loadMap(i);
+                    loadMap(i, playerSide == SIDE_SITH);
                     mapChosen = 1;
                 }
             }
             if (isClicked(backButton()))
             {
                 PlaySound(selectSound);
-                mode = 0;
+                sideChosen = 0;
             }
 
             BeginDrawing();
@@ -279,6 +347,7 @@ int main()
         {
             PlaySound(selectSound);
             mode = 0;
+            sideChosen = 0;
             mapChosen = 0;
             needReset = 1;
         }
@@ -362,6 +431,7 @@ int main()
         {
             PlaySound(selectSound);
             mode = 0;
+            sideChosen = 0;
             mapChosen = 0;
             needReset = 1;
         }
@@ -374,8 +444,21 @@ int main()
             DrawRectangle(0, 0, COLS / 2 * TILE_SIZE, ROWS * TILE_SIZE, Fade(RED, 0.15f));
         }
         drawMap();
-        drawBuildings(buildings, DARKGRAY, BLUE, 0);
-        drawBuildings(enemyBuildings, MAROON, RED, 1);
+        int enemySide = 1 - playerSide;
+        Color playerColor = BLUE;
+        Color enemyColor = RED;
+        const char *playerBaseName = "Base Jedi";
+        const char *enemyBaseName = "Base Sith";
+        if (playerSide == SIDE_SITH)
+        {
+            playerColor = RED;
+            enemyColor = BLUE;
+            playerBaseName = "Base Sith";
+            enemyBaseName = "Base Jedi";
+        }
+
+        drawBuildings(buildings, DARKGRAY, playerColor, playerSide);
+        drawBuildings(enemyBuildings, MAROON, enemyColor, enemySide);
         drawLasers(buildings, enemies, MAX_ENEMIES, GREEN);
         drawLasers(enemyBuildings, allies, MAX_ALLIES, PINK);
 
@@ -383,7 +466,7 @@ int main()
         {
             if (enemies[i].active == 1)
             {
-                drawUnit(enemies[i], i, 1, RED);
+                drawUnit(enemies[i], i, enemySide, RED);
                 DrawText(TextFormat("%d", (int)enemies[i].hp), enemies[i].x - 10, enemies[i].y - 48, 16, WHITE);
             }
         }
@@ -392,13 +475,13 @@ int main()
         {
             if (allies[i].active == 1)
             {
-                drawUnit(allies[i], i, 0, unitColor[allies[i].type]);
+                drawUnit(allies[i], i, playerSide, unitColor[allies[i].type]);
                 DrawText(TextFormat("%d", (int)allies[i].hp), allies[i].x - 10, allies[i].y - 48, 16, unitColor[allies[i].type]);
             }
         }
 
         drawHud(energy, selectedCard);
-        drawBaseBar(COLS * TILE_SIZE - 310, 8, "Base Jedi", baseHp, BASE_HP, BLUE);
+        drawBaseBar(COLS * TILE_SIZE - 310, 8, playerSide, playerBaseName, baseHp, BASE_HP, playerColor);
         drawUpgradePanel(buildings, selectedBuilding, energy);
 
         if (mode == 1)
@@ -417,7 +500,7 @@ int main()
         }
         else
         {
-            drawBaseBar(10, 8, "Base Sith", versus.enemyBaseHp, ENEMY_BASE_HP, RED);
+            drawBaseBar(10, 8, enemySide, enemyBaseName, versus.enemyBaseHp, ENEMY_BASE_HP, enemyColor);
             if (playerLost == 1 || playerWon == 1)
             {
                 drawVersusEnd(playerWon);
@@ -435,6 +518,7 @@ int main()
     unloadMapTextures();
     unloadSprites();
     unloadBuildingTextures();
+    unloadLogos();
     UnloadSound(selectSound);
     CloseAudioDevice();
     CloseWindow();

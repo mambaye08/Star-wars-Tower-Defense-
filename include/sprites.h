@@ -21,6 +21,6 @@ typedef struct
 
 void loadSprites(void);
 void unloadSprites(void);
-void drawUnit(Unit u, int index, int enemy, Color fallback);
+void drawUnit(Unit u, int index, int side, Color fallback);
 
 #endif

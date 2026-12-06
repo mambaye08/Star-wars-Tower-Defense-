@@ -24,6 +24,9 @@
 
 #define SPAWN_DELAY 2.0f
 #define WAVE_PAUSE 5.0f
+#define SIDE_JEDI 0
+#define SIDE_SITH 1
+
 #define BASE_HP 10
 #define ENEMY_BASE_HP 10
 #define AI_DELAY 3.0f

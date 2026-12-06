@@ -207,9 +207,11 @@ SpriteInfo sprites[SPRITE_COUNT] = {
         },
     },
 };
-// Sprite utilise pour chaque carte (-1 = pas encore de sprite, on dessine un rond)
-int playerSprite[CARD_COUNT] = {0, 1, 6, -1, 7};
-int enemySprite[CARD_COUNT] = {2, 3, 4, -1, 5};
+// Sprite de chaque carte pour chaque camp : [0] Jedi, [1] Sith (-1 = pas de sprite, on dessine un rond)
+int sideSprite[2][CARD_COUNT] = {
+    {0, 1, 6, -1, 7},
+    {2, 3, 4, -1, 5},
+};
 
 Texture2D spriteTextures[SPRITE_COUNT];
 float spriteScale[SPRITE_COUNT];
@@ -275,13 +277,9 @@ void unloadSprites(void)
     }
 }
 
-void drawUnit(Unit u, int index, int enemy, Color fallback)
+void drawUnit(Unit u, int index, int side, Color fallback)
 {
-    int s = playerSprite[u.type];
-    if (enemy == 1)
-    {
-        s = enemySprite[u.type];
-    }
+    int s = sideSprite[side][u.type];
 
     if (s < 0 || spriteTextures[s].id == 0)
     {

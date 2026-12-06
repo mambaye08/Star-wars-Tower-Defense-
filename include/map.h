@@ -28,7 +28,7 @@ extern int laneCount;
 
 void loadMapTextures(void);
 void unloadMapTextures(void);
-void loadMap(int index);
+void loadMap(int index, int flipped);
 int nearestLane(int col, int row);
 void drawMap(void);
 void drawMapPreview(int index, Rectangle dest);
