@@ -7,6 +7,7 @@
 #include "building.h"
 #include "versus.h"
 #include "stats.h"
+#include "sprites.h"
 
 void drawHud(int baseHp, float energy, int selectedCard)
 {
@@ -58,6 +59,7 @@ int main()
     InitWindow(COLS * TILE_SIZE, ROWS * TILE_SIZE + HUD_HEIGHT, "Star Wars Tower Defense");
     SetTargetFPS(60);
     loadMapTextures();
+    loadSprites();
     loadStats("data/cartes.txt");
 
     int mode = 0;
@@ -255,8 +257,8 @@ int main()
         {
             if (enemies[i].active == 1)
             {
-                DrawCircle(enemies[i].x, enemies[i].y, 13, RED);
-                DrawText(TextFormat("%d", (int)enemies[i].hp), enemies[i].x - 10, enemies[i].y - 30, 16, WHITE);
+                drawUnit(enemies[i], i, 1, RED);
+                DrawText(TextFormat("%d", (int)enemies[i].hp), enemies[i].x - 10, enemies[i].y - 48, 16, WHITE);
             }
         }
 
@@ -264,8 +266,8 @@ int main()
         {
             if (allies[i].active == 1)
             {
-                DrawCircle(allies[i].x, allies[i].y, 11, unitColor[allies[i].type]);
-                DrawText(TextFormat("%d", (int)allies[i].hp), allies[i].x - 10, allies[i].y - 28, 16, unitColor[allies[i].type]);
+                drawUnit(allies[i], i, 0, unitColor[allies[i].type]);
+                DrawText(TextFormat("%d", (int)allies[i].hp), allies[i].x - 10, allies[i].y - 48, 16, unitColor[allies[i].type]);
             }
         }
 
@@ -299,6 +301,7 @@ int main()
     }
 
     unloadMapTextures();
+    unloadSprites();
     CloseWindow();
     return 0;
 }
