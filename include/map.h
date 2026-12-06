@@ -31,5 +31,6 @@ void unloadMapTextures(void);
 void loadMap(int index);
 int nearestLane(int col, int row);
 void drawMap(void);
+void drawMapPreview(int index, Rectangle dest);
 
 #endif

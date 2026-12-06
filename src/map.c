@@ -244,3 +244,29 @@ void drawMap(void)
         }
     }
 }
+
+void drawMapPreview(int index, Rectangle dest)
+{
+    if (mapTextures[index].id != 0)
+    {
+        Rectangle source = {0, 0, mapTextures[index].width, mapTextures[index].height};
+        DrawTexturePro(mapTextures[index], source, dest, (Vector2){0, 0}, 0, WHITE);
+        return;
+    }
+
+    // Pas d'image : on dessine le chemin en miniature
+    DrawRectangleRec(dest, (Color){30, 30, 30, 255});
+    float cellW = dest.width / COLS;
+    float cellH = dest.height / ROWS;
+
+    for (int l = 0; l < maps[index].laneCount; l++)
+    {
+        Lane lane = maps[index].lanes[l];
+        for (int i = 0; i < lane.count - 1; i++)
+        {
+            Vector2 start = {dest.x + (lane.col[i] + 0.5f) * cellW, dest.y + (lane.row[i] + 0.5f) * cellH};
+            Vector2 end = {dest.x + (lane.col[i + 1] + 0.5f) * cellW, dest.y + (lane.row[i + 1] + 0.5f) * cellH};
+            DrawLineEx(start, end, 4, BROWN);
+        }
+    }
+}

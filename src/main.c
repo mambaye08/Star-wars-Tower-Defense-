@@ -57,12 +57,70 @@ void drawCentered(const char *text, int y, int size, Color color)
     DrawText(text, (COLS * TILE_SIZE - MeasureText(text, size)) / 2, y, size, color);
 }
 
+Rectangle menuButton(int i)
+{
+    return (Rectangle){(COLS * TILE_SIZE - 360) / 2, 230 + i * 70, 360, 54};
+}
+
+Rectangle mapThumbnail(int i)
+{
+    return (Rectangle){72 + i * (270 + 24), 160, 270, 90};
+}
+
+Rectangle backButton(void)
+{
+    return (Rectangle){(COLS * TILE_SIZE - 200) / 2, 340, 200, 46};
+}
+
+int isClicked(Rectangle r)
+{
+    return IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && CheckCollisionPointRec(GetMousePosition(), r);
+}
+
+void drawButton(Rectangle r, const char *text)
+{
+    Color color = DARKGRAY;
+    if (CheckCollisionPointRec(GetMousePosition(), r))
+    {
+        color = GRAY;
+    }
+
+    DrawRectangleRec(r, color);
+    DrawRectangleLinesEx(r, 2, YELLOW);
+    DrawText(text, r.x + (r.width - MeasureText(text, 26)) / 2, r.y + (r.height - 26) / 2, 26, WHITE);
+}
+
 void drawMenu(void)
 {
-    drawCentered("STAR WARS TOWER DEFENSE", 120, 40, YELLOW);
-    drawCentered("1 : Mode survie", 230, 30, WHITE);
-    drawCentered("2 : Mode affrontement", 280, 30, WHITE);
-    drawCentered("Echap : quitter", 380, 20, GRAY);
+    drawCentered("STAR WARS", 50, 80, YELLOW);
+    drawCentered("Tower Defense", 140, 30, WHITE);
+
+    drawButton(menuButton(0), "Mode survie");
+    drawButton(menuButton(1), "Mode affrontement");
+    drawButton(menuButton(2), "Quitter");
+}
+
+void drawMapMenu(void)
+{
+    drawCentered("CHOISIS LA MAP", 70, 40, YELLOW);
+
+    for (int i = 0; i < MAP_COUNT; i++)
+    {
+        Rectangle r = mapThumbnail(i);
+        drawMapPreview(i, r);
+
+        Color border = DARKGRAY;
+        if (CheckCollisionPointRec(GetMousePosition(), r))
+        {
+            border = YELLOW;
+        }
+        DrawRectangleLinesEx(r, 3, border);
+
+        const char *name = TextFormat("%d : %s", i + 1, maps[i].name);
+        DrawText(name, r.x + (r.width - MeasureText(name, 22)) / 2, r.y + r.height + 10, 22, WHITE);
+    }
+
+    drawButton(backButton(), "Retour");
 }
 
 void drawPause(void)
@@ -73,14 +131,6 @@ void drawPause(void)
     drawCentered("Entree : retour au menu", 270, 30, WHITE);
 }
 
-void drawMapMenu(void)
-{
-    drawCentered("CHOISIS LA MAP", 100, 40, YELLOW);
-    for (int i = 0; i < MAP_COUNT; i++)
-    {
-        drawCentered(TextFormat("%d : %s", i + 1, maps[i].name), 200 + i * 50, 30, WHITE);
-    }
-}
 
 int main()
 {
@@ -111,8 +161,9 @@ int main()
 
     int needReset = 1;
     int paused = 0;
+    int quit = 0;
 
-    while (!WindowShouldClose())
+    while (!WindowShouldClose() && quit == 0)
     {
         // Remise a zero de la partie
         if (needReset == 1)
@@ -160,15 +211,19 @@ int main()
         // Menu
         if (mode == 0)
         {
-            if (IsKeyPressed(KEY_ONE))
+            if (IsKeyPressed(KEY_ONE) || isClicked(menuButton(0)))
             {
                 PlaySound(selectSound);
                 mode = 1;
             }
-            if (IsKeyPressed(KEY_TWO))
+            if (IsKeyPressed(KEY_TWO) || isClicked(menuButton(1)))
             {
                 PlaySound(selectSound);
                 mode = 2;
+            }
+            if (isClicked(menuButton(2)))
+            {
+                quit = 1;
             }
 
             BeginDrawing();
@@ -183,12 +238,17 @@ int main()
         {
             for (int i = 0; i < MAP_COUNT; i++)
             {
-                if (IsKeyPressed(KEY_ONE + i))
+                if (IsKeyPressed(KEY_ONE + i) || isClicked(mapThumbnail(i)))
                 {
                     PlaySound(selectSound);
                     loadMap(i);
                     mapChosen = 1;
                 }
+            }
+            if (isClicked(backButton()))
+            {
+                PlaySound(selectSound);
+                mode = 0;
             }
 
             BeginDrawing();
