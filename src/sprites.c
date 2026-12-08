@@ -206,11 +206,31 @@ SpriteInfo sprites[SPRITE_COUNT] = {
             {0, 32, 32, 30}
         },
     },
+    // tie fighter
+    {
+        "assets/sprites/tie-fighter.png", 3, 0, 38,
+        5,
+        {
+            {73, 241, 84, 66},
+            {186, 241, 84, 66},
+            {298, 241, 84, 66},
+            {411, 241, 84, 66},
+            {523, 241, 84, 66}
+        },
+        5,
+        {
+            {73, 241, 84, 66},
+            {186, 241, 84, 66},
+            {298, 241, 84, 66},
+            {411, 241, 84, 66},
+            {523, 241, 84, 66}
+        },
+    },
 };
 // Sprite de chaque carte pour chaque camp : [0] Jedi, [1] Sith (-1 = pas de sprite, on dessine un rond)
 int sideSprite[2][CARD_COUNT] = {
     {0, 1, 6, -1, 7},
-    {2, 3, 4, -1, 5},
+    {2, 3, 8, -1, 5},
 };
 
 Texture2D spriteTextures[SPRITE_COUNT];
@@ -249,6 +269,11 @@ void loadSprites(void)
             if (sprites[i].colorKey == 2)
             {
                 removePurpleBackground(&image);
+            }
+            if (sprites[i].colorKey == 3)
+            {
+                ImageFormat(&image, PIXELFORMAT_UNCOMPRESSED_R8G8B8A8);
+                ImageColorReplace(&image, (Color){46, 46, 46, 255}, BLANK);
             }
             spriteTextures[i] = LoadTextureFromImage(image);
             UnloadImage(image);

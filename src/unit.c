@@ -1,6 +1,7 @@
 #include "raylib.h"
 #include "map.h"
 #include "unit.h"
+#include "config.h"
 
 void spawnUnit(Unit *u, int dir, float hp, float damage, int lane)
 {
@@ -40,6 +41,18 @@ void moveUnit(Unit *u, float speed)
     }
 
     Lane *lane = &lanes[u->lane];
+
+        if (u->type == SHIP_TYPE && u->target >= 0 && u->target < lane->count)
+    {
+        if (u->dir == 1)
+        {
+            u->target = lane->count - 1;
+        }
+        else
+        {
+            u->target = 0;
+        }
+    }
 
     if (u->target >= 0 && u->target < lane->count)
     {

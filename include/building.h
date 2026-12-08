@@ -15,6 +15,7 @@ typedef struct
     int level;      // niveau (1 a 3)
     int spec;       // specialisation : 0 aucune, 1 ou 2
     float timer;    // temps avant la prochaine unite
+    int aim;        // direction du canon de la tour : 0 haut, 2 droite, 4 bas, 6 gauche
     int active;     // 1 si pose
 } Building;
 

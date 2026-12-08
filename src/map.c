@@ -4,7 +4,7 @@
 
 MapInfo maps[MAP_COUNT] = {
     {
-        "Classique", NULL, 1,
+        "Crash Test", NULL, 1,
         {
             {8, {0, 6, 6, 13, 13, 20, 20, 26}, {1, 1, 7, 7, 1, 1, 7, 7}},
         },

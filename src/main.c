@@ -11,6 +11,8 @@
 
 Texture2D sideLogos[2];
 Texture2D menuBackground;
+Music musics[4];
+int currentMusic = -1;
 
 void loadLogos(void)
 {
@@ -178,11 +180,36 @@ void drawPause(void)
 }
 
 
+// Musique : 0 menu, 1 bataille, 2 victoire,  defaites
+void changeMusic(int index)
+{
+    if (index == currentMusic)
+    {
+        return;
+    }
+    if (currentMusic >= 0)
+    {
+        StopMusicStream(musics[currentMusic]);
+    }
+    PlayMusicStream(musics[index]);
+    currentMusic = index;
+}
+
 int main()
 {
     InitWindow(COLS * TILE_SIZE, ROWS * TILE_SIZE + HUD_HEIGHT, "Star Wars Tower Defense");
     InitAudioDevice();
     Sound selectSound = LoadSound("assets/sons/select_court.wav");
+    musics[0] = LoadMusicStream("assets/sons/menu.mp3");
+    musics[1] = LoadMusicStream("assets/sons/bataille.ogg");
+    musics[2] = LoadMusicStream("assets/sons/victoire.mp3");
+    musics[3] = LoadMusicStream("assets/sons/defaite.mp3");
+    musics[3].looping = false;
+    musics[2].looping = false;
+    for (int i = 0; i < 4; i++)
+    {
+        SetMusicVolume(musics[i], 0.4f);
+    }
 
     SetTargetFPS(60);
     loadMapTextures();
@@ -257,6 +284,25 @@ int main()
             paused = 0;
             needReset = 0;
         }
+
+        // Musique
+        if (mode == 0 || mapChosen == 0)
+        {
+            changeMusic(0);
+        }
+        else if (baseHp <= 0)
+        {
+            changeMusic(3);
+        }
+        else if (mode == 2 && versus.enemyBaseHp <= 0)
+        {
+            changeMusic(2);
+        }
+        else
+        {
+            changeMusic(1);
+        }
+        UpdateMusicStream(musics[currentMusic]);
 
         // Menu
         if (mode == 0)
@@ -534,6 +580,10 @@ int main()
     unloadLogos();
     UnloadTexture(menuBackground);
     UnloadSound(selectSound);
+    for (int i = 0; i < 4; i++)
+    {
+        UnloadMusicStream(musics[i]);
+    }
     CloseAudioDevice();
     CloseWindow();
     return 0;

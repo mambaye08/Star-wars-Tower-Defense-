@@ -1,3 +1,4 @@
+#include <math.h>
 #include "raylib.h"
 #include "config.h"
 #include "building.h"
@@ -59,6 +60,14 @@ int placeBuilding(Building buildings[], int col, int row, int type)
             buildings[i].spec = 0;
             buildings[i].timer = 0;
             buildings[i].active = 1;
+            if (col >= COLS / 2)
+            {
+                buildings[i].aim = 6;
+            }
+            else
+            {
+                buildings[i].aim = 2;
+            }
             return 1;
         }
     }
@@ -188,6 +197,10 @@ void towersAttack(Building towers[], Unit units[], int count)
             if (dx * dx + dy * dy < range * range)
             {
                 units[j].hp = units[j].hp - towerDamage(towers[i]) * GetFrameTime();
+
+                // Le canon se tourne vers la cible (8 directions de 45 degres)
+                int aim = (int)roundf(atan2f(dy, dx) / (PI / 4)) + 2;
+                towers[i].aim = (aim + 8) % 8;
             }
         }
     }
@@ -210,6 +223,11 @@ void drawBuildings(Building buildings[], Color background, Color towerColor, int
         if (image.id != 0)
         {
             Rectangle source = {0, 0, image.width, image.height};
+            if (t == TOWER_TYPE)
+            {
+                source.x = buildings[i].aim * image.height;
+                source.width = image.height;
+            }
             Rectangle dest = {x + 2, y + 2, TILE_SIZE - 4, TILE_SIZE - 4};
             DrawTexturePro(image, source, dest, (Vector2){0, 0}, 0, WHITE);
         }

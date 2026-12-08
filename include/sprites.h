@@ -7,12 +7,12 @@
 // Images animees des unites
 
 #define MAX_SPRITE_FRAMES 16
-#define SPRITE_COUNT 8
+#define SPRITE_COUNT 9
 
 typedef struct
 {
     const char *path;                        // fichier image
-    int colorKey;                            // fond a retirer : 0 aucun, 1 rose, 2 violet
+    int colorKey;                            // fond a retirer : 0 aucun, 1 rose, 2 violet, 3 gris
     int facesRight;                          // 1 si le dessin regarde a droite
     int height;                              // hauteur a l'ecran en pixels
     int walkCount;                           // nombre d'images de marche
