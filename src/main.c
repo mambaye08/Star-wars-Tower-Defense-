@@ -141,8 +141,8 @@ void drawMenu(void)
 void drawSideMenu(void)
 {
     drawCentered("CHOISIS TON CAMP", 100, 40, YELLOW);
-    drawButton(menuButton(0), "Jedi");
-    drawButton(menuButton(1), "Sith");
+    drawButton(menuButton(0), "Rebelles");
+    drawButton(menuButton(1), "Empire");
     drawLogo(SIDE_JEDI, menuButton(0).x + 10, menuButton(0).y + 5, 44);
     drawLogo(SIDE_SITH, menuButton(1).x + 10, menuButton(1).y + 5, 44);
     drawButton(menuButton(2), "Retour");
@@ -506,14 +506,14 @@ int main()
         int enemySide = 1 - playerSide;
         Color playerColor = BLUE;
         Color enemyColor = RED;
-        const char *playerBaseName = "Base Jedi";
-        const char *enemyBaseName = "Base Sith";
+        const char *playerBaseName = "Base rebelle";
+        const char *enemyBaseName = "Base imperiale";
         if (playerSide == SIDE_SITH)
         {
             playerColor = RED;
             enemyColor = BLUE;
-            playerBaseName = "Base Sith";
-            enemyBaseName = "Base Jedi";
+            playerBaseName = "Base imperiale";
+            enemyBaseName = "Base rebelle";
         }
 
         drawBuildings(buildings, DARKGRAY, playerColor, playerSide);
